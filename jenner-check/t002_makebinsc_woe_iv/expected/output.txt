@@ -1,0 +1,35 @@
+The Jenner System                                                                                                                                                                                                          17:58 Tuesday, December 8, 2026     1
+
+The MEANS Procedure
+
+Analysis Variable : perform
+
+ N            Mean         Std Dev         Minimum         Maximum
+------------------------------------------------------------------
+60       0.2833333       0.4544196       0.0000000       1.0000000
+------------------------------------------------------------------
+
+
+The Jenner System                                                                                                                                                                                                          17:58 Tuesday, December 8, 2026     2
+
+The MEANS Procedure
+
+Analysis Variable : InfovalBand
+
+N            Mean         Std Dev         Minimum         Maximum
+-----------------------------------------------------------------
+3       0.1447347       0.1999386       0.0032000       0.3734621
+-----------------------------------------------------------------
+
+
+The Jenner System                                                                                                                                                                                                          17:58 Tuesday, December 8, 2026     3
+
+The MEANS Procedure
+
+Analysis Variable : InfovalBand
+
+N            Mean         Std Dev         Minimum         Maximum
+-----------------------------------------------------------------
+3       0.8980064       0.7724082       0.2123017       1.7347931
+-----------------------------------------------------------------
+
