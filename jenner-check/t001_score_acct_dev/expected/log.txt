@@ -1,0 +1,266 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2          /* mock input tables standing in for out1.all_base and out1.devbase (60 accounts) */
+3          libname out1 '.' ;
+NOTE: Library OUT1 assigned path=..
+4          data out1.all_base;
+5            do i=1 to 80;
+6              acc_no=1000+i; data_ymd_12=202301;
+7              CURR_INT_12=mod(i*7,13)-2;
+8              MTHEND_BAL_12=mod(i*31,17)*10000;
+9              MTHEND_INTBAL_12=(mod(i*11,5)-1)*1000;
+10             MTHEND_PEN_12=mod(i,3)-1;
+11             MTHEND_FEE_12=mod(i,4)-1;
+12             ratio_bal_loan12=mod(i*13,10)/10;
+13             BAL_Dec_Nov=mod(i*5,7)-3;
+14             INTBALavg_6M=mod(i*17,6)*150-150;
+15             INTBAL_Dec_Nov=mod(i*3,5)-2;
+16             INTBAL_Nov_Oct=mod(i*7,4)-1;
+17             DLINavg_6M=mod(i*19,5)*20-20;
+18             DLIN_Dec_Nov=mod(i,3)-1;
+19             ratio_bal_loan_Dec_Nov=(mod(i*3,7)-3)/100;
+20             ratio_bal_loan_Nov_Oct=(mod(i*5,7)-3)/100;
+21             ratio_paid_balavg_6M=mod(i*3,8)/100;
+22             ratio_paid_balavg_12M=(mod(i*5,9)-4)/50;
+23             ratio_paid_bal_Nov_Oct=(mod(i*2,3)-1)/10;
+24             Dlin_24=mod(i*3,9);
+25             PAID_REPAY_13=mod(i*7,6);
+26             CHRVA100=mod(i*9,50);
+27             if mod(i,3)=0 then CHRVA210=-9999999; else if mod(i,3)=1 then CHRVA210=0; else CHRVA210=5;
+28             CHRVA260=mod(i*3,5);
+29             CHRVA264=mod(i*3,10);
+30             CHRVA331=mod(i*7,14);
+31             CHRVA340=90+mod(i*3,12);
+32             CHRVA345=60+mod(i*7,30);
+33             CHRVA540Z=mod(i,4);
+34             CHRVA941Y=mod(i*3,7);
+35             CHRVA1017=mod(i*11,60);
+36             if mod(i,4)=0 then CHRVA1040=-9999999; else if mod(i,4)=1 then CHRVA1040=0.3; else if mod(i,4)=2 then CHRVA1040=0.6; else CHRVA1040=0.8;
+37             BU2=mod(i*5,8);
+38             BU29=mod(i*3,4);
+39             BU56=mod(i*7,4);
+40             perform=(mod(i*i+i,7) in (2,3,4));
+41             output;
+42           end;
+43           drop i;
+44         run;
+NOTE: DATA OUT1.ALL_BASE
+
+
+NOTE: The data set OUT1.ALL_BASE has 80 observations and 36 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+45         data out1.devbase;
+46           set out1.all_base;
+47           if acc_no<=1060;
+48         run;
+NOTE: DATA OUT1.DEVBASE
+
+
+NOTE: There were 80 observations read from the data set OUT1.ALL_BASE.
+NOTE: The data set OUT1.DEVBASE has 60 observations and 36 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+49
+50         option nocenter linesize=256 pagesize=3200 mprint mlogic ; ;
+NOTE: Option LINESIZE changed to 256.
+NOTE: Option PAGESIZE changed to 3200.
+51
+52         libname in '.' ;
+NOTE: Library IN assigned path=..
+53         libname out '.';
+NOTE: Library OUT assigned path=..
+54         libname out1 '.' ;
+NOTE: Library OUT1 assigned path=..
+55
+56         *==========================* ;
+57         *=====1.Cluster Variables=======* ;
+58         *==========================* ;
+59
+60         data CoarseRanked ;
+61         set out1.all_base ;
+62
+63         if CURR_INT_12<=0 then RCURR_INT_12=0 ;
+64         else if CURR_INT_12<=8.9 then RCURR_INT_12=1 ;
+65         else if CURR_INT_12>8.9 then RCURR_INT_12=2 ;
+66
+67         if MTHEND_BAL_12<=90011 then RMTHEND_BAL_12=0 ;
+68         else if MTHEND_BAL_12>90011 then RMTHEND_BAL_12=1 ;
+69
+70         if MTHEND_INTBAL_12<=0 then RMTHEND_INTBAL_12=0 ;
+71         else if MTHEND_INTBAL_12<1900 then RMTHEND_INTBAL_12=1 ;
+72         else if MTHEND_INTBAL_12>=1900 then RMTHEND_INTBAL_12=2 ;
+73
+74         if MTHEND_PEN_12<=0 then RMTHEND_PEN_12=0 ;
+75         else if MTHEND_PEN_12>0 then RMTHEND_PEN_12=1 ;
+76
+77         if MTHEND_FEE_12<=0 then RMTHEND_FEE_12=0 ;
+78         else if MTHEND_FEE_12>0 then RMTHEND_FEE_12=1 ;
+79
+80         if ratio_bal_loan12<0.418 then Rratio_bal_loan12=0 ;
+81         else if 0.418<=ratio_bal_loan12<0.71 then Rratio_bal_loan12=1 ;
+82         else if 0.71<=ratio_bal_loan12 then Rratio_bal_loan12=2 ;
+83
+84         if BAL_Dec_Nov<0 then RBAL_Dec_Nov=0 ;
+85         else if BAL_Dec_Nov>=0 then RBAL_Dec_Nov=1 ;
+86
+87         if INTBALavg_6M<=0 then RINTBALavg_6M=0 ;
+88         else if 0<INTBALavg_6M<=500 then RINTBALavg_6M=1 ;
+89         else if INTBALavg_6M>500 then RINTBALavg_6M=2 ;
+90
+91         if INTBAL_Dec_Nov<=0 then RINTBAL_Dec_Nov=0 ;
+92         else if INTBAL_Dec_Nov>0 then RINTBAL_Dec_Nov=1 ;
+93
+94         if INTBAL_Nov_Oct<=0 then RINTBAL_Nov_Oct=0 ;
+95         else if INTBAL_Nov_Oct>0 then RINTBAL_Nov_Oct=1 ;
+96
+97         if DLINavg_6M<=0  then RDLINavg_6M=0 ;
+98         else if 0<DLINavg_6M<30  then RDLINavg_6M=1 ;
+99         else if DLINavg_6M>=30  then RDLINavg_6M=2 ;
+100
+101        if DLIN_Dec_Nov<0  then RDLIN_Dec_Nov=0 ;
+102        else if DLIN_Dec_Nov=0  then RDLIN_Dec_Nov=1 ;
+103        else if DLIN_Dec_Nov>0  then RDLIN_Dec_Nov=2 ;
+104
+105        if ratio_bal_loan_Dec_Nov<-0.018  then Rratio_bal_loan_Dec_Nov=0 ;
+106        else if -0.018<=ratio_bal_loan_Dec_Nov<-0.0146  then Rratio_bal_loan_Dec_Nov=1 ;
+107        else if -0.0146<=ratio_bal_loan_Dec_Nov then Rratio_bal_loan_Dec_Nov=2 ;
+108
+109        if ratio_bal_loan_Nov_Oct<-0.018  then Rratio_bal_loan_Nov_Oct=0 ;
+110        else if -0.018<=ratio_bal_loan_Nov_Oct<-0.0146  then Rratio_bal_loan_Nov_Oct=1 ;
+111        else if -0.0146<=ratio_bal_loan_Nov_Oct then Rratio_bal_loan_Nov_Oct=2 ;
+112
+113        if ratio_paid_balavg_6M<0.027 then Rratio_paid_balavg_6M=0 ;
+114        else if 0.027<=ratio_paid_balavg_6M<0.05 then Rratio_paid_balavg_6M=1 ;
+115        else if 0.05<=ratio_paid_balavg_6M then Rratio_paid_balavg_6M=2 ;
+116
+117        if ratio_paid_balavg_12M<-0.04 then Rratio_paid_balavg_12M=0 ;
+118        else if -0.04<=ratio_paid_balavg_12M<0.035 then Rratio_paid_balavg_12M=1 ;
+119        else if 0.035<=ratio_paid_balavg_12M then Rratio_paid_balavg_12M=2 ;
+120
+121        if ratio_paid_bal_Nov_Oct<0 then Rratio_paid_bal_Nov_Oct=0 ;
+122        else if ratio_paid_bal_Nov_Oct=0 then Rratio_paid_bal_Nov_Oct=1 ;
+123        else if ratio_paid_bal_Nov_Oct>0 then Rratio_paid_bal_Nov_Oct=2 ;
+124
+125        if Dlin_24<=2 then RDlin_24=0 ;
+126        else if 2<Dlin_24<=5 then RDlin_24=1 ;
+127        else if Dlin_24=6 then RDlin_24=2 ;
+128        else if Dlin_24>=7 then RDlin_24=3 ;
+129
+130        if PAID_REPAY_13=0 then RPAID_REPAY_13=0 ;
+131        else if PAID_REPAY_13 in (1,2) then RPAID_REPAY_13=1 ;
+132        else if PAID_REPAY_13>=3 then RPAID_REPAY_13=2 ;
+133
+134        if CHRVA100<=21 then RCHRVA100=0 ;
+135        else if 21<CHRVA100<=34 then RCHRVA100=1 ;
+136        else if 34<CHRVA100 then RCHRVA100=2 ;
+137
+138        if CHRVA210=-9999999  then RCHRVA210=0 ;
+139        else if CHRVA210=0  then RCHRVA210=1 ;
+140        else if CHRVA210>0  then RCHRVA210=2 ;
+141
+142        if CHRVA260=0  then RCHRVA260=0 ;
+143        else if 0<CHRVA260<=2  then RCHRVA260=1 ;
+144        else if CHRVA260>2  then RCHRVA260=2 ;
+145
+146        if CHRVA264=0  then RCHRVA264=0 ;
+147        else if 0<CHRVA264<=6  then RCHRVA264=1 ;
+148        else if 6<CHRVA264  then RCHRVA264=2 ;
+149
+150        if CHRVA331=0  then RCHRVA331=0 ;
+151        else if 0<CHRVA331<=7  then RCHRVA331=1 ;
+152        else if 7<CHRVA331<=10  then RCHRVA331=2 ;
+153        else if CHRVA331>=11  then RCHRVA331=3 ;
+154
+155        if CHRVA340<=95 then RCHRVA340=0 ;
+156        else if 95<CHRVA340<=98 then RCHRVA340=1 ;
+157        else if 98<CHRVA340 then RCHRVA340=2 ;
+158
+159        if CHRVA345<=66  then RCHRVA345=0 ;
+160        else if 66<CHRVA345<=81  then RCHRVA345=1 ;
+161        else if 81<CHRVA345  then RCHRVA345=2 ;
+162
+163        if CHRVA540Z=0  then RCHRVA540Z=0 ;
+164        else if CHRVA540Z=1  then RCHRVA540Z=1 ;
+165        else if CHRVA540Z>=2  then RCHRVA540Z=2 ;
+166
+167        if CHRVA941Y=0  then RCHRVA941Y=0 ;
+168        else if CHRVA941Y in (1,2,3) then RCHRVA941Y=1 ;
+169        else if CHRVA941Y>=4  then RCHRVA941Y=2 ;
+170
+171        if CHRVA1017<=18 then RCHRVA1017=0 ;
+172        else if 18<CHRVA1017<=39 then RCHRVA1017=1 ;
+173        else if 39<CHRVA1017 then RCHRVA1017=2 ;
+174
+175        if CHRVA1040=-9999999 then RCHRVA1040=0 ;
+176        else if 0<=CHRVA1040<0.56 then RCHRVA1040=1 ;
+177        else if 0.56<=CHRVA1040<=0.68 then RCHRVA1040=2 ;
+178        else if 0.68<CHRVA1040 then RCHRVA1040=3 ;
+179
+180        if BU2=0  then RBU2=0 ;
+181        else if 1<=BU2<=3  then RBU2=1 ;
+182        else if 3<BU2<=5  then RBU2=2 ;
+183        else if 5<BU2  then RBU2=3 ;
+184
+185        if BU29=0  then RBU29=0 ;
+186        else if BU29=1  then RBU29=1 ;
+187        else if 1<BU29  then RBU29=2 ;
+188
+189
+190        if BU56=0 then RBU56=0 ;
+191        else if BU56=1 then RBU56=1 ;
+192        else if 1<BU56 then RBU56=2 ;
+193        run ;
+NOTE: DATA WORK.COARSERANKED
+
+
+NOTE: There were 80 observations read from the data set OUT1.ALL_BASE.
+NOTE: The data set WORK.COARSERANKED has 80 observations and 69 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+194
+195        data devbase ;
+196        set out1.devbase ;
+197        keep acc_no data_ymd_12 ;
+198
+199        proc sort data=devbase ; by data_ymd_12 acc_no ;
+NOTE: DATA WORK.DEVBASE
+
+
+NOTE: There were 60 observations read from the data set OUT1.DEVBASE.
+NOTE: The data set WORK.DEVBASE has 60 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+200        proc sort data=CoarseRanked ; by data_ymd_12 acc_no ;
+NOTE: PROC SORT data=WORK.DEVBASE
+
+NOTE: There were 60 observations read from the data set WORK.DEVBASE.
+NOTE: The data set WORK.DEVBASE has 60 observations and 2 variables.
+NOTE: PROC SORT statement used.
+201
+202        data CoarseRanked_devbase CoarseRanked_intimevalbase;
+NOTE: PROC SORT data=WORK.COARSERANKED
+
+NOTE: There were 80 observations read from the data set WORK.COARSERANKED.
+NOTE: The data set WORK.COARSERANKED has 80 observations and 69 variables.
+NOTE: PROC SORT statement used.
+203        merge devbase(in=a) CoarseRanked(in=b) ;
+204        by data_ymd_12 acc_no ;
+205        if a then output CoarseRanked_devbase;
+206        else output CoarseRanked_intimevalbase;
+207        run ;
+NOTE: DATA WORK.COARSERANKED_DEVBASE WORK.COARSERANKED_INTIMEVALBASE
+
+NOTE: Multi-output DATA step splits stream into: CoarseRanked_devbase CoarseRanked_intimevalbase
+
+NOTE: There were 60 observations read from the data set WORK.DEVBASE.
+NOTE: There were 80 observations read from the data set WORK.COARSERANKED.
+NOTE: The data set WORK.COARSERANKED_DEVBASE has 60 observations and 69 variables.
+NOTE: The data set WORK.COARSERANKED_INTIMEVALBASE has 20 observations and 69 variables.
+NOTE: DATA elapsed:
+  wall  0.02 seconds
+  cpu   0.02 seconds

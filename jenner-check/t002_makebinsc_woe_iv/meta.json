@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_makebinsc_woe_iv",
+  "source_file": "S5-ScoreAcct_Dev.sas",
+  "source_blob_sha": "a151dbc401f14125b4290c198375ebcea3005e66",
+  "source_commit": "72865ba5fdcb83419f3dcb7ffb4118dbe3404890",
+  "notes": "Lines 1-235 of S5-ScoreAcct_Dev.sas (binning, bad counts, the %MakeBinsC macro) plus a two-line caller that runs %MakeBinsC for CURR_INT_12 and CHRVA100. Same mock input tables and libname rewrite as t001."
+}

@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-08T17:58:23.683599Z",
+  "_captured_run_id": "r_51af7aaeb8874c7b999cfcf2d79e9171",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "The data set WORK.BADSCOUNT has 1 observations and 3 variables.",
+    "The data set WORK.CURR_INT_12 has 3 observations",
+    "The data set WORK.CHRVA100 has 3 observations"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

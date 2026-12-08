@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-08T17:58:23.683313Z",
+  "_captured_run_id": "r_8b006e6eaab94a82a9de32c1678c69a3",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "The data set WORK.COARSERANKED has 80 observations and 69 variables.",
+    "The data set WORK.COARSERANKED_DEVBASE has 60 observations and 69 variables.",
+    "The data set WORK.COARSERANKED_INTIMEVALBASE has 20 observations and 69 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
